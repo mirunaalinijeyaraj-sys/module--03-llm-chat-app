@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Chat App - Module 03</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;max-width:600px;margin:auto;padding:20px;background:#f5f5f5}
+h2{text-align:center}
+#chat{height:350px;overflow-y:auto;background:white;padding:10px;border-radius:10px;margin-bottom:10px}
+.user{background:#d1e7ff;padding:8px;border-radius:8px;margin:5px 0;text-align:right}
+.ai{background:#e2e2e2;padding:8px;border-radius:8px;margin:5px 0}
+input,select{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #ccc}
+button{width:100%;padding:12px;background:#000;color:#fff;border:none;border-radius:8px}
+</style>
+</head>
+<body>
+<h2>🤖 AI Chat App</h2>
+<p>Module 03 - LLM APIs & Application Development</p>
+<input type="password" id="apiKey" placeholder="Paste your Gemini API Key here">
+<select id="instruction">
+<option value="You are a helpful AI assistant.">Helpful Assistant</option>
+<option value="You are a friendly Tamil teacher.">Tamil Teacher</option>
+<option value="You are a coding tutor. Explain simply.">Coding Tutor</option>
+</select>
+<div id="chat"></div>
+<input type="text" id="userInput" placeholder="Type your message...">
+<button onclick="send()">Send</button>
+<p id="status"></p>
+<script>
+let history=[];
+async function send(){
+let key=document.getElementById('apiKey').value;
+let msg=document.getElementById('userInput').value;
+if(!key){alert('API Key podu!');return;}
+if(!msg) return;
+let chat=document.getElementById('chat');
+chat.innerHTML+='<div class="user">'+msg+'</div>';
+document.getElementById('userInput').value='';
+document.getElementById('status').innerText='AI typing...';
+let instruction=document.getElementById('instruction').value;
+history.push({role:'user',parts:[{text:msg}]});
+let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+key,{
+method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({system_instruction:{parts:[{text:instruction}]},contents:history})
+});
+let data=await res.json();
+let reply=data.candidates?.[0]?.content?.parts?.[0]?.text || 'Error: '+JSON.stringify(data);
+history.push({role:'model',parts:[{text:reply}]});
+chat.innerHTML+='<div class="ai">'+reply+'</div>';
+document.getElementById('status').innerText='';
+chat.scrollTop=chat.scrollHeight;
+}
+</script>
+</body>
+</html>
